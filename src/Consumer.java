@@ -4,6 +4,10 @@ public class Consumer implements Runnable {
     private final SystemStats stats;
 
     public Consumer(int consumerIndex, TaskQueue queue, SystemStats stats) {
+        if (consumerIndex < 0) {
+            throw new IllegalArgumentException("consumerIndex não pode ser negativo.");
+        }
+            
         this.consumerIndex = consumerIndex;
         this.queue = queue;
         this.stats = stats;
