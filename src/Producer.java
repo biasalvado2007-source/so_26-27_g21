@@ -9,6 +9,13 @@ public class Producer implements Runnable {
     private final AtomicInteger idGenerator;
 
     public Producer(int producerId, int tasksToProduce, TaskQueue queue, SystemStats stats, AtomicInteger idGenerator) {
+        if (producerId < 0) {
+            throw new IllegalArgumentException("producerId não pode ser negativo.");
+        }
+        if (tasksToProduce < 0) {
+            throw new IllegalArgumentException("tasksToProduce não pode ser negativo.");
+        }
+        
         this.producerId = producerId;
         this.tasksToProduce = tasksToProduce;
         this.queue = queue;
