@@ -94,6 +94,20 @@ java -cp bin Main 1 2 100 10
 
 Todos os parâmetros devem ser números inteiros positivos. Se algum valor não for válido, o programa apresenta uma mensagem de utilização e termina.
 
+### Demonstração e solução da race condition
+
+O quinto argumento, opcional, escolhe como é atualizado o contador partilhado usado na demonstração da race condition:
+
+```bash
+# Sem sincronização (por omissão): com 2 ou mais consumidores perdem-se incrementos
+java -cp bin Main 2 2 100000 10
+
+# Com sincronização: o contador é atualizado dentro do ReentrantLock e fica sempre certo
+java -cp bin Main 2 2 100000 10 sincronizado
+```
+
+No resumo final aparece "Contador SEM sincronização" ou "Contador COM sincronização", com o valor esperado ao lado. Com um só consumidor não há race condition, porque só uma thread atualiza o contador.
+
 ## Cenários experimentais
 
 Para comparar diferentes configurações, executar o programa separadamente com os mesmos valores de tarefas e capacidade da fila, alterando apenas o número de produtores e consumidores.
@@ -115,6 +129,18 @@ java -cp bin Main 2 1 20 5
 java -cp bin Main 1 2 20 5
 java -cp bin Main 2 2 20 5
 ```
+
+### Testes automáticos dos cenários
+
+A pasta `testes/` tem um programa que corre os quatro cenários várias vezes e guarda as métricas num CSV:
+
+```bash
+javac -encoding UTF-8 -d testes testes/Experiencias.java
+java -cp testes Experiencias 20 100000 10 bin testes/resultados.csv
+python testes/analise.py testes/resultados.csv
+```
+
+O último comando (opcional, requer Python com `pandas` e `matplotlib`) gera as tabelas-resumo e os gráficos.
 
 ## Resultados apresentados
 
