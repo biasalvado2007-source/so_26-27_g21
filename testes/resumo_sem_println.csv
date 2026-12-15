@@ -1,0 +1,5 @@
+cenario,execucoes,tempo_medio_ms,desvio_padrao_ms,mediana_ms,minimo_ms,maximo_ms,debito_tarefas_s,perdidas_media_pct,perdidas_min_pct,perdidas_max_pct,consumidor0_medio,consumidor1_medio,todas_processadas,ic95_ms
+1P/1C,20,297.0,23.1,296.0,249,333,338717.8,0.0,0.0,0.0,100000.0,,True,10.1
+2P/1C,20,351.0,22.6,346.5,319,415,285993.6,0.0,0.0,0.0,100000.0,,True,9.9
+1P/2C,20,381.9,21.8,376.5,345,436,262632.7,54.4,35.4,71.3,47913.4,52086.6,True,9.6
+2P/2C,20,348.6,31.0,345.0,285,395,289023.3,42.2,24.0,56.3,50074.6,49925.4,True,13.6
