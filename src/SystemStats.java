@@ -11,11 +11,20 @@ public class SystemStats {
     // Variável partilhada propositadamente sem sincronização para demonstrar race condition
     private int unsafeCounter = 0;
 
+    // false (por omissão): o contador é atualizado sem exclusão mútua (demonstração da race condition)
+    // true: o contador é atualizado dentro do lock (solução da race condition)
+    private final boolean synchronizedCounter;
+
     public SystemStats(int numConsumers) {
+        this(numConsumers, false);
+    }
+
+    public SystemStats(int numConsumers, boolean synchronizedCounter) {
         if (numConsumers <= 0) {
             throw new IllegalArgumentException("O número de consumidores deve ser superior a 0.");
         }
         this.processedByConsumer = new int[numConsumers];
+        this.synchronizedCounter = synchronizedCounter;
     }
 
     public void recordProduced() {
@@ -38,10 +47,15 @@ public class SystemStats {
             lock.unlock();
         }
 
-        // Demonstração de race condition: leitura, cedência de CPU e escrita fora de exclusão mútua
-        int current = unsafeCounter;
-        Thread.yield();
-        unsafeCounter = current + 1;
+        if (synchronizedCounter) {
+            // Solução: a mesma atualização feita com exclusão mútua
+            recordProcessedSafeExample();
+        } else {
+            // Demonstração de race condition: leitura, cedência de CPU e escrita fora de exclusão mútua
+            int current = unsafeCounter;
+            Thread.yield();
+            unsafeCounter = current + 1;
+        }
     }
 
     // Exemplo da mesma atualização com sincronização (correção da race condition)
@@ -69,7 +83,10 @@ public class SystemStats {
             }
 
             System.out.println("Soma por consumidor:             " + sumPerConsumer);
-            System.out.println("Contador SEM sincronização:      " + unsafeCounter + " (esperado: " + totalProcessed + ")");
+            String counterLabel = synchronizedCounter
+                    ? "Contador COM sincronização:      "
+                    : "Contador SEM sincronização:      ";
+            System.out.println(counterLabel + unsafeCounter + " (esperado: " + totalProcessed + ")");
             System.out.println("Tempo total de execução (ms):    " + elapsedMillis);
             System.out.println("================================");
         } finally {
